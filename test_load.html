@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тест загрузки планов</title>
+</head>
+<body>
+    <h1>Тест загрузки планов с сервера</h1>
+    
+    <button onclick="testLoadPlan('2025-07-31')">Загрузить план 31.07.2025</button>
+    <button onclick="testLoadPlan('2025-08-08')">Загрузить план 08.08.2025</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        function testLoadPlan(date) {
+            console.log(`Тестируем загрузку для даты: ${date}`);
+            
+            fetch(`load_plan.php?date=${date}`)
+                .then(response => response.json())
+                .then(result => {
+                    console.log('Результат:', result);
+                    
+                    const resultDiv = document.getElementById('result');
+                    resultDiv.innerHTML = `
+                        <h2>Результат для ${date}:</h2>
+                        <p><strong>Успех:</strong> ${result.success}</p>
+                        <p><strong>Сообщение:</strong> ${result.message || 'N/A'}</p>
+                        <p><strong>Количество задач:</strong> ${result.tasks ? result.tasks.length : 0}</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                })
+                .catch(error => {
+                    console.error('Ошибка:', error);
+                    document.getElementById('result').innerHTML = `<p style="color: red;">Ошибка: ${error}</p>`;
+                });
+        }
+    </script>
+</body>
+</html>

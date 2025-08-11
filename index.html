@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Планировщик маршрутов - УОФ</title>
+    <link rel="icon" type="image/png" href="icon/favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <!-- Все кнопки в одном горизонтальном ряду -->
+            <div class="header-buttons">
+                <button class="btn btn-primary" id="addTaskBtn" onclick="openAddTaskModal()" style="display: none;">
+                    <span class="icon"><img src="icon/plus.svg" alt="Плюс" class="icon-img"></span>
+                    Добавить задачу
+                </button>
+                <button class="btn btn-secondary" id="clearAllBtn" onclick="clearAllTasks()" style="display: none;">
+                    <span class="icon"><img src="icon/trash.svg" alt="Корзина" class="icon-img"></span>
+                    Очистить все
+                </button>
+                <button class="btn btn-info" onclick="printPlan()">
+                    <span class="icon"><img src="icon/file.svg" alt="Файл" class="icon-img"></span>
+                    Печать PDF
+                </button>
+                <button class="btn btn-success" id="saveArchiveBtn" onclick="saveToArchive()" style="display: none;">
+                    <span class="icon"><img src="icon/save.svg" alt="Сохранить" class="icon-img"></span>
+                    Сохранить
+                </button>
+            </div>
+        </header>
+
+    <!-- Секция авторизации -->
+    <div class="auth-section" id="authSection">
+        <!-- Плавная линия -->
+        <div class="flowing-line">
+            <svg viewBox="0 0 1200 800" preserveAspectRatio="none">
+                <path d="M-50,650 Q350,300 600,400 Q850,500 1250,150" 
+                      stroke="#4a8fe7" 
+                      stroke-width="3" 
+                      fill="none" 
+                      opacity="0.7"/>
+            </svg>
+        </div>
+
+        <!-- Звездочка слева вверху -->
+        <div class="star-1">✦</div>
+
+        <!-- Звездочка справа -->
+        <div class="star-2">✦</div>
+
+        <!-- Маленький кружок слева -->
+        <div class="circle-1"></div>
+
+        <!-- Кружок справа -->
+        <div class="circle-2"></div>
+
+        <!-- Заполненный кружок слева внизу -->
+        <div class="filled-circle"></div>
+
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <img src="icon/logo.svg" alt="Логотип" class="logo-img">
+                </div>
+                <h2 class="auth-subtitle">Планировщик маршрутов</h2>
+            </div>
+                
+                <div class="auth-buttons">
+                    <button class="auth-btn read-btn" onclick="login('read')">
+                        <div class="btn-icon"><img src="icon/book.svg" alt="Книга" class="icon-img"></div>
+                        <div class="btn-content">
+                            <span class="btn-title">Режим чтения</span>
+                            <span class="btn-subtitle">Просмотр планов без изменений</span>
+                        </div>
+                        <div class="btn-arrow">→</div>
+                    </button>
+                    
+                    <button class="auth-btn edit-btn" onclick="login('edit')">
+                        <div class="btn-icon"><img src="icon/pencil.svg" alt="Карандаш" class="icon-img"></div>
+                        <div class="btn-content">
+                            <span class="btn-title">Режим редактирования</span>
+                            <span class="btn-subtitle">Полный доступ к планам</span>
+                        </div>
+                        <div class="btn-arrow">→</div>
+                    </button>
+                </div>
+                
+                <div class="auth-footer">
+                </div>
+            </div>
+        </div>
+
+        <!-- Основной контент плана -->
+        <div class="plan-content" id="planContent" style="display: none;">
+            <div class="access-info" id="accessInfo"></div>
+            
+            
+            <div class="date-selector">
+                <label for="planDate">Дата плана:</label>
+                
+                <!-- Элемент только для печати -->
+                <div class="print-date-title" id="printDateTitle" style="display: none;"></div>
+                
+                <div class="modern-date-picker" onclick="toggleCalendar()">
+                    <span class="current-date" id="currentDateDisplay">Сегодня</span>
+                    <img src="icon/calendar.svg" alt="Календарь" class="calendar-icon">
+                </div>
+                <input type="date" id="planDate" style="display: none;" onchange="updatePlanDate()">
+                
+                <!-- Выпадающий календарь -->
+                <div class="calendar-dropdown" id="calendarDropdown" style="display: none;">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" onclick="previousMonth()">‹</button>
+                        <span class="calendar-month-year" id="calendarMonthYear">Январь 2025</span>
+                        <button class="calendar-nav" onclick="nextMonth()">›</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <span>Пн</span>
+                        <span>Вт</span>
+                        <span>Ср</span>
+                        <span>Чт</span>
+                        <span>Пт</span>
+                        <span class="weekend">Сб</span>
+                        <span class="weekend">Вс</span>
+                    </div>
+                    <div class="calendar-dates" id="calendarDates">
+                        <!-- Дни будут генерироваться JavaScript -->
+                    </div>
+                    <div class="calendar-footer">
+                        <button class="today-button" onclick="goToToday()">Сегодня</button>
+                    </div>
+                </div>
+            </div>
+
+        <div class="plan-table-container">
+            <table class="plan-table" id="planTable">
+                <thead>
+                    <tr>
+                        <th class="office-column">Офис</th>
+                        <th class="direction-column">Откуда</th>
+                        <th class="direction-column">Куда</th>
+                        <th class="person-column">Для кого</th>
+                        <th class="item-column">Товар</th>
+                        <th class="quantity-column">Кол-во</th>
+                        <th class="note-column">Примечание</th>
+                        <th class="signature-column">Подпись</th>
+                        <th class="actions-column">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="planTableBody">
+                    <!-- Таблица будет заполняться через JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления задачи -->
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавить новую задачу</h2>
+                <span class="close" onclick="closeAddTaskModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addTaskForm">
+                    <div class="form-group">
+                        <label for="fromOffice">Откуда (офис загрузки):</label>
+                        <select id="fromOffice" required onchange="toggleCustomAddress('from')">
+                            <option value="">Выберите офис</option>
+                        </select>
+                        <div id="fromCustomAddress" class="custom-address-field" style="display: none; margin-top: 10px;">
+                            <input type="text" id="fromCustomAddressInput" placeholder="Введите адрес">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="toOffice">Куда (офис выгрузки):</label>
+                        <select id="toOffice" required onchange="toggleCustomAddress('to')">
+                            <option value="">Выберите офис</option>
+                        </select>
+                        <div id="toCustomAddress" class="custom-address-field" style="display: none; margin-top: 10px;">
+                            <input type="text" id="toCustomAddressInput" placeholder="Введите адрес">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipient">Для кого:</label>
+                        <input type="text" id="recipient" required placeholder="Введите имя получателя">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="item">Товар:</label>
+                        <input type="text" id="item" required placeholder="Описание товара">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">Количество:</label>
+                        <input type="number" id="quantity" required min="1" placeholder="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="note">Примечание:</label>
+                        <textarea id="note" rows="3" placeholder="Дополнительная информация (необязательно)"></textarea>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="button" class="btn btn-secondary" onclick="closeAddTaskModal()">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Добавить задачу</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для редактирования задачи -->
+    <div id="editTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редактировать задачу</h2>
+                <span class="close" onclick="closeEditTaskModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editTaskForm">
+                    <div class="form-group">
+                        <label for="editFromOffice">Откуда (офис загрузки):</label>
+                        <select id="editFromOffice" required onchange="toggleCustomAddress('editFrom')">
+                            <option value="">Выберите офис</option>
+                        </select>
+                        <div id="editFromCustomAddress" class="custom-address-field" style="display: none; margin-top: 10px;">
+                            <input type="text" id="editFromCustomAddressInput" placeholder="Введите адрес">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editToOffice">Куда (офис выгрузки):</label>
+                        <select id="editToOffice" required onchange="toggleCustomAddress('editTo')">
+                            <option value="">Выберите офис</option>
+                        </select>
+                        <div id="editToCustomAddress" class="custom-address-field" style="display: none; margin-top: 10px;">
+                            <input type="text" id="editToCustomAddressInput" placeholder="Введите адрес">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editRecipient">Для кого:</label>
+                        <input type="text" id="editRecipient" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editItem">Товар:</label>
+                        <input type="text" id="editItem" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editQuantity">Количество:</label>
+                        <input type="number" id="editQuantity" required min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editNote">Примечание:</label>
+                        <textarea id="editNote" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditTaskModal()">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+<!-- Модальное окно для ввода пароля -->
+<div id="passwordModal" class="password-modal">
+    <div class="password-modal-content">
+        <div class="password-modal-header">
+            <div class="password-icon"><img src="icon/lock.svg" alt="Замок" class="icon-img"></div>
+            <h2>Авторизация администратора</h2>
+            <p>Введите пароль для доступа к режиму редактирования</p>
+            <span class="close modern-close" onclick="closePasswordModal()">&times;</span>
+        </div>
+        <div class="password-modal-body">
+            <div class="password-input-container">
+                <input type="password" id="adminPassword" placeholder="Введите пароль администратора" onkeypress="if(event.key==='Enter') checkPassword()">
+                <div class="input-icon"><img src="icon/key.svg" alt="Ключ" class="icon-img"></div>
+            </div>
+            <div id="passwordError" class="password-error">Неверный пароль! Попробуйте еще раз.</div>
+                <div class="password-buttons">
+                    <button type="button" class="password-btn confirm-btn" onclick="checkPassword()">
+                        <span>Войти</span>
+                    </button>
+                </div>
+        </div>
+    </div>
+</div>
+
+
+</html>
